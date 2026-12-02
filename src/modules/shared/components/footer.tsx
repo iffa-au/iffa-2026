@@ -137,7 +137,7 @@ export function Footer() {
 
         {/* Copyright Section */}
         <div className="py-10 border-t border-neutral-700/50 border-gradient-to-r from-transparent via-neutral-700/50 to-transparent">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-6 w-full">
             <div className="text-sm text-neutral-100 font-light relative group">
               <div className="absolute -inset-3 bg-gradient-to-r from-yellow-400/12 to-transparent rounded-lg blur-sm opacity-30 group-hover:opacity-100 transition-opacity duration-500"></div>
               <span className="relative z-10 group-hover:text-white transition-colors duration-500">

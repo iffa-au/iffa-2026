@@ -78,7 +78,7 @@ function SlideContent({ film }: { film: FeaturedFilm }) {
             href={film.trailerUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-block w-fit rounded-sm border border-yellow-500 px-8 py-3 text-center text-xs font-bold uppercase tracking-[0.2em] text-yellow-500 transition-all duration-300 hover:bg-yellow-500 hover:text-black"
+            className="inline-block w-fit self-center rounded-sm border border-yellow-500 px-8 py-3 text-center text-xs font-bold uppercase tracking-[0.2em] text-yellow-500 transition-all duration-300 hover:bg-yellow-500 hover:text-black"
           >
             Watch Trailer
           </a>

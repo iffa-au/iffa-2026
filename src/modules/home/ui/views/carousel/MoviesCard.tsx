@@ -146,7 +146,7 @@ const MoviesCard = ({ film }: MoviesCardProps) => {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") openTrailer(e);
             }}
-            className="mt-1 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-yellow-500 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-yellow-500 transition-all duration-300 hover:scale-105 hover:bg-yellow-500 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            className="mt-1 inline-flex w-fit self-center md:self-start cursor-pointer items-center gap-1.5 rounded-full border border-yellow-500 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-yellow-500 transition-all duration-300 hover:scale-105 hover:bg-yellow-500 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
           >
             <Play className="h-3 w-3 fill-current" />
             Watch Trailer

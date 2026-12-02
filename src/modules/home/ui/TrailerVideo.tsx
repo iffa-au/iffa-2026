@@ -686,7 +686,7 @@ const playbackControls = src && (
           // positioned shadow, and later in the DOM, so the shadow can't paint
           // over (and dim) the button.
           <div
-            className={`relative flex justify-end px-2 md:px-0 pt-3 md:pt-4 ${
+            className={`relative flex justify-center md:justify-end px-2 md:px-0 pt-3 md:pt-4 ${
               curved ? "md:hidden" : ""
             }`}
           >
