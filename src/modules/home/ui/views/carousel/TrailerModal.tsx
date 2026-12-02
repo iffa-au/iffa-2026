@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type Hls from "hls.js";
 import { createPortal } from "react-dom";
 import { Heart, Play, X } from "lucide-react";
 
@@ -29,6 +30,81 @@ type TrailerModalProps = {
   showFooter?: boolean;
   squareCorners?: boolean;
 };
+
+
+/** Mounted only while the dialog is open and its browser tab is visible.
+ * Unloading on unmount stops MP4, native Safari HLS and hls.js traffic.
+ */
+function CloudFrontModalVideo({
+  src, title, onOrientation,
+}: {
+  src: string;
+  title: string;
+  onOrientation: (portrait: boolean) => void;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    let cancelled = false;
+    let hls: Hls | null = null;
+    // Do not lock out retries when the first play request runs before the
+    // media has loaded (common on mobile Safari and with direct MP4).
+    const play = () => {
+      if (cancelled) return;
+      video.play().catch(() => {});
+    };
+    video.addEventListener("loadeddata",play);
+    const hlsUrl = /\.m3u8(?:$|[?#])/i.test(src);
+    if (!hlsUrl) {
+      video.src = src;
+      video.load();
+    } else {
+      void import("hls.js").then(({default:HlsPlayer}) => {
+        if (cancelled) return;
+        if (!HlsPlayer.isSupported()) {
+          if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.src = src;
+            video.load();
+            play();
+          }
+          return;
+        }
+        const player = new HlsPlayer({autoStartLoad:false, maxBufferLength:8,maxMaxBufferLength:15});
+        hls = player;
+        player.loadSource(src);
+        player.attachMedia(video);
+        player.once(HlsPlayer.Events.MANIFEST_PARSED, () => {
+          if (!cancelled) {
+            player.startLoad();
+            play();
+          }
+        });
+      }).catch(() => {
+        if (!cancelled && video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = src;
+          video.load();
+          play();
+        }
+      });
+    }
+    return () => {
+      cancelled = true;
+      video.removeEventListener("loadeddata",play);
+      hls?.stopLoad();
+      hls?.destroy();
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [src]);
+  return <video ref={videoRef} title={`${title} trailer`}
+    className="h-full w-full bg-black object-contain" controls autoPlay playsInline preload="none"
+    onLoadedMetadata={(event) => {
+      const {videoWidth,videoHeight} = event.currentTarget;
+      onOrientation(videoHeight > videoWidth);
+    }}/>
+}
 
 const FOLLOW_LINKS = IFFA_SOCIAL_LINKS.filter((link) => link.followable);
 
@@ -60,10 +136,29 @@ const TrailerModal = ({ isOpen, onClose, embedUrl, videoUrl, sourceUrl, title, s
   // Known only once the file's metadata loads; Instagram reels are 9:16.
   const [videoIsPortrait, setVideoIsPortrait] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
+  const [tabVisible, setTabVisible] = useState(true);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const instagramFrameRef = useRef<HTMLIFrameElement>(null);
   const [instagramMeasure, setInstagramMeasure] = useState<InstagramMeasure | null>(null);
   const instagramEmbed = !videoUrl && isInstagramEmbed(embedUrl);
+
+
+useEffect(() => {
+  const sync = () => setTabVisible(document.visibilityState === "visible");
+  const hide = () => setTabVisible(false);
+  sync();
+  document.addEventListener("visibilitychange",sync);
+  window.addEventListener("pagehide",hide);
+  window.addEventListener("pageshow",sync);
+  return () => {
+    document.removeEventListener("visibilitychange",sync);
+    window.removeEventListener("pagehide",hide);
+    window.removeEventListener("pageshow",sync);
+  };
+}, []);
+
+// Do not retain video/iframe elements during the closing animation.
+const shouldLoadMedia = isOpen && tabVisible;
 
   // Keyed to the embed it measured, so a modal reused for another film never
   // sizes itself from the previous reel.
@@ -205,22 +300,11 @@ const TrailerModal = ({ isOpen, onClose, embedUrl, videoUrl, sourceUrl, title, s
                 : "aspect-video w-full bg-black"
           }
         >
-          {videoUrl ? (
-            <video
-              key={videoUrl}
-              src={videoUrl}
-              title={`${title} trailer`}
-              className="h-full w-full bg-black object-contain"
-              controls
-              autoPlay
-              playsInline
-              preload="auto"
-              onLoadedMetadata={(e) => {
-                const { videoWidth, videoHeight } = e.currentTarget;
-                setVideoIsPortrait(videoHeight > videoWidth);
-              }}
-            />
-          ) : instagramEmbed && embedUrl ? (
+          {!shouldLoadMedia ? (
+            <div className="h-full w-full bg-black" />
+          ) : videoUrl ? (
+            <CloudFrontModalVideo src={videoUrl} title={title} onOrientation={setVideoIsPortrait} />
+          ) : shouldLoadMedia && instagramEmbed && embedUrl ? (
             <div
               className="relative w-full overflow-hidden bg-white"
               style={
@@ -240,7 +324,7 @@ const TrailerModal = ({ isOpen, onClose, embedUrl, videoUrl, sourceUrl, title, s
                 allowFullScreen
               />
             </div>
-          ) : embedUrl ? (
+          ) : shouldLoadMedia && embedUrl ? (
             <iframe
               src={embedUrl}
               title={`${title} trailer`}
