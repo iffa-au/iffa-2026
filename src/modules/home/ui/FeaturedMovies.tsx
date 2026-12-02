@@ -275,7 +275,7 @@ const FeaturedMovies = () => {
 			</div>
 
 			{currentItem?.youtubeUrl && (
-				<div className="flex justify-end px-2 py-3 md:px-6 md:py-4">
+				<div className="flex justify-center md:justify-end px-2 py-3 md:px-6 md:py-4">
 					<a
 						href={currentItem.youtubeUrl}
 						target="_blank"
