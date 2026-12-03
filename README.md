@@ -46,7 +46,7 @@ Before opening a PR, run `pnpm lint` and `pnpm build`. The build fails on type e
 
 ### Production build (AWS Amplify)
 
-Amplify follows `amplify.yml`: Node 24, Corepack with pnpm 11.13.0, `pnpm install --frozen-lockfile`, then `pnpm run build`. Because the install is frozen, a `pnpm-lock.yaml` that is out of sync with `package.json` fails the deploy. Commit the lockfile whenever you change dependencies.
+Amplify builds the production site from the `prod-aws` branch (see [Branching Strategy](#6-branching-strategy)) and follows `amplify.yml`: Node 24, Corepack with pnpm 11.13.0, `pnpm install --frozen-lockfile`, then `pnpm run build`. Because the install is frozen, a `pnpm-lock.yaml` that is out of sync with `package.json` fails the deploy. Commit the lockfile whenever you change dependencies.
 
 ## 2) Architecture
 
@@ -139,30 +139,33 @@ AI can assist, but ownership is always human.
 
 ## 6) Branching Strategy
 
-Do all work in topic branches. Never commit directly to main.
+Do all work in topic branches. Never commit directly to `main` or `prod-aws`.
 
-Default recommendation for this team: Option A.
+Branches:
 
-Use:
-
-1. `main` = stable/default branch
-2. `dev` = integration branch
-3. Ignore/delete `prod`
+| Branch | Role |
+| --- | --- |
+| `prod-aws` | **Production.** AWS Amplify deploys the live site from this branch. |
+| `main` | Stable, reviewed code that is ready to release. The default branch. |
+| `dev` | Integration branch for work in progress. |
+| `prod`, `prod-1` | Legacy. Not used; do not merge into them. |
 
 Workflow:
 
-1. Create feature branch from `dev`.
-2. Merge feature branch into `dev`.
-3. When stable, merge `dev` into `main`.
-
+1. Create a topic branch from `dev`.
+2. Open a PR to merge it into `dev`.
+3. When `dev` is stable, open a PR to merge `dev` into `main`.
+4. To release, open a PR to merge `main` into `prod-aws`. Merging that PR deploys to production.
 
 ### Stable Branch Rule
 
-Should you push day-to-day changes to `main`? No.
+Should you push day-to-day changes to `main` or `prod-aws`? No.
 
-1. Keep current work in `dev` and feature branches created from `dev`.
+1. Keep current work in `dev` and in topic branches created from `dev`.
 2. Move code to `main` only after review and stability checks.
-3. Stable branches (`main`, and `prod` if used) are not scratch branches.
+3. Merge only `main` into `prod-aws`. Never merge a topic branch or `dev` into it directly.
+4. If a hotfix lands on `prod-aws`, merge `prod-aws` back into `main` (and `main` into `dev`) so the branches don't drift.
+5. Stable branches (`main`, `prod-aws`) are not scratch branches.
 
 Branch naming rules:
 
