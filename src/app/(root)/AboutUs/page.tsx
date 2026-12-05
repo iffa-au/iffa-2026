@@ -62,11 +62,7 @@ const sections = [
     question: "How can I submit my film to IFFA?",
     answer: (
       <>
-        Start by completing the submission form here:{" "}
-        <Link href="/submit-film" className="text-[#a98c4a] hover:underline transition-colors font-medium">
-          Submit a Film
-        </Link>
-        <br /> Submit the Film Enquiry form here:{" "}
+        Submit the Film Enquiry form here:{" "}
         <Link href="/submit-film-enquiry" className="text-[#a98c4a] hover:underline transition-colors font-medium">
           Submit Film Enquiry
         </Link>
